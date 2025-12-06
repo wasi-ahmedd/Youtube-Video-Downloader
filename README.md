@@ -7,6 +7,7 @@ No servers, no external API, no history saved — everything runs only on your d
 ✨ Features
 Feature	Status
 Web UI for Phone + Desktop	✔
+
 Download MP4 & MP3	✔
 Quality Control (144p → 4K / 64kbps → 320kbps)	✔
 Supports multiple links / playlists	✔
