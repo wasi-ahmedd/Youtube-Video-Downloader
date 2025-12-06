@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Portable YouTube Downloader</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.16);
+      --glass-border: rgba(255, 255, 255, 0.35);
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --accent-strong: #2563eb;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --error: #f97373;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at top left, #1d4ed8, #020617 55%),
+        radial-gradient(circle at bottom right, #22d3ee, #020617 60%);
+      color: var(--text-main);
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-left: 4px;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 30%;
+      background: conic-gradient(
+        from 210deg,
+        #ff0033,
+        #ff9900,
+        #ff0033,
+        #ff3366
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(248, 113, 113, 0.7);
+    }
+
+    .logo-icon span {
+      font-size: 18px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .logo-text-main {
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      font-size: 18px;
+    }
+
+    .logo-text-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .glass-card {
+      width: 100%;
+      padding: 18px 16px 16px;
+      border-radius: 26px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(22px) saturate(1.6);
+      -webkit-backdrop-filter: blur(22px) saturate(1.6);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .chip {
+      font-size: 10px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: linear-gradient(
+        145deg,
+        rgba(15, 23, 42, 0.6),
+        rgba(15, 23, 42, 0.1)
+      );
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.8);
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      resize: vertical;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: radial-gradient(
+          circle at 0 0,
+          rgba(255, 255, 255, 0.12),
+          transparent 55%
+        ),
+        rgba(15, 23, 42, 0.7);
+      color: var(--text-main);
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    textarea::placeholder {
+      color: rgba(148, 163, 184, 0.9);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      flex: 1 1 120px;
+    }
+
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-main);
+      font-size: 12px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap::after {
+      content: "▾";
+      font-size: 10px;
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-muted);
+    }
+
+    .paths-note {
+      margin-top: 4px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: flex;
+      margin-top: 14px;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      flex: 1 1 auto;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      background: radial-gradient(circle at 0 0, #60a5fa, var(--accent-strong));
+      color: white;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.8);
+      transition: transform 0.1s ease, box-shadow 0.12s ease,
+        filter 0.1s ease;
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.75);
+      filter: brightness(0.96);
+    }
+
+    .btn-icon {
+      font-size: 15px;
+    }
+
+    .hint {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 10px 11px;
+      border-radius: 18px;
+      background: radial-gradient(
+          circle at 0 0,
+          rgba(59, 130, 246, 0.28),
+          transparent 55%
+        ),
+        rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 11px;
+      max-height: 180px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+
+    .status-title {
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .status-line {
+      opacity: 0.9;
+    }
+
+    .status-line.ok {
+      color: var(--success);
+    }
+
+    .status-line.err {
+      color: var(--error);
+    }
+
+    .footer {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 10px;
+      color: rgba(148, 163, 184, 0.9);
+    }
+
+    @media (max-width: 480px) {
+      .glass-card {
+        padding: 16px 13px 13px;
+        border-radius: 24px;
+      }
+      .card-title {
+        font-size: 17px;
+      }
+      textarea {
+        min-height: 80px;
+      }
+    }
+    .progress-wrap {
+  margin-top: 12px;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  overflow: hidden;
+  display: none;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #60a5fa, #2563eb);
+  transition: width 0.15s linear;
+}
+
+.progress-text {
+  font-size: 11px;
+  text-align: center;
+  margin-top: 6px;
+  color: var(--text-muted);
+}
+
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="logo">
+      <div class="logo-icon">
+        <span>YT</span>
+      </div>
+      <div>
+        <div class="logo-text-main">Portable Downloader</div>
+        <div class="logo-text-sub">Local • Private • Glass UI</div>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-title">Paste your YouTube links</div>
+          <div class="card-subtitle">
+            Works with single, multiple, or playlist URLs.
+          </div>
+        </div>
+        <div class="chip">
+          <span class="chip-dot"></span>
+          Local only
+        </div>
+      </div>
+
+      <label for="links">Links</label>
+      <textarea
+        id="links"
+        placeholder="Example:
+https://youtu.be/abc123
+https://www.youtube.com/watch?v=xyz456"
+      ></textarea>
+
+      <div class="row">
+        <div class="field">
+            <div class="field">
+  <label for="quality">Quality</label>
+  <div class="select-wrap">
+    <select id="quality">
+      <!-- default list for video, JS will auto-switch when mode = audio -->
+      <option value="auto">Auto (Best)</option>
+      <option value="144p">144p</option>
+      <option value="240p">240p</option>
+      <option value="360p">360p</option>
+      <option value="480p">480p</option>
+      <option value="720p">720p</option>
+      <option value="1080p">1080p</option>
+      <option value="2160p">4K (2160p)</option>
+    </select>
+  </div>
+</div>
+
+
+          <label for="mode">Download as</label>
+          <div class="select-wrap">
+            <select id="mode">
+              <option value="video">Video (MP4)</option>
+              
+              <option value="audio">Audio (MP3)</option>
+            </select>
+          </div>
+          <div class="paths-note">Saved inside the <b>downloads/</b> folder.</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="downloadBtn" class="btn-primary">
+          <span class="btn-icon">⬇️</span>
+          <span>Start download</span>
+        </button>
+        <div class="hint">Nothing is uploaded. Everything runs on your device.</div>
+      </div>
+
+      <div class="status-box" id="statusBox">
+        <div class="progress-wrap" id="progressWrap">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+<div class="progress-text" id="progressText"></div>
+
+        <div class="status-title">Status</div>
+        <div class="status-line">Waiting for links…</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Tip: Separate multiple links with spaces or new lines.
+    </div>
+  </div>
+
+  <script>
+    const progressWrap = document.getElementById("progressWrap");
+const progressBar = document.getElementById("progressBar");
+const progressText = document.getElementById("progressText");
+
+    const downloadBtn = document.getElementById("downloadBtn");
+    const linksInput = document.getElementById("links");
+    const modeSelect = document.getElementById("mode");
+    const statusBox = document.getElementById("statusBox");
+if (data.progress !== undefined) {
+  progressBar.style.width = `${data.progress}%`;
+  progressText.textContent = `Progress: ${data.progress.toFixed(1)}%`;
+}
+
+    function pushStatusLine(text, cls) {
+      const line = document.createElement("div");
+      line.className = "status-line" + (cls ? " " + cls : "");
+      line.textContent = text;
+      statusBox.appendChild(line);
+      statusBox.scrollTop = statusBox.scrollHeight;
+    }
+
+    function resetStatus(text) {
+      statusBox.innerHTML = "";
+      const title = document.createElement("div");
+      title.className = "status-title";
+      title.textContent = "Status";
+      statusBox.appendChild(title);
+      if (text) {
+        pushStatusLine(text);
+      }
+    }
+    setTimeout(() => {
+  progressWrap.style.display = "none";
+  progressText.textContent = "";
+}, 2500);
+
+const qualitySelect = document.getElementById("quality");
+
+modeSelect.addEventListener("change", () => {
+  qualitySelect.innerHTML = "";
+  if (modeSelect.value === "audio") {
+    qualitySelect.innerHTML += `<option value="auto">Auto (Best)</option>`;
+    ["64k","128k","192k","256k","320k"].forEach(q => {
+      qualitySelect.innerHTML += `<option value="${q}">${q}</option>`;
+    });
+  } else {
+    qualitySelect.innerHTML += `<option value="auto">Auto (Best)</option>`;
+    ["144p","240p","360p","480p","720p","1080p","2160p"].forEach(q => {
+      const text = q === "2160p" ? "4K (2160p)" : q;
+      qualitySelect.innerHTML += `<option value="${q}">${text}</option>`;
+    });
+  }
+});
+
+    downloadBtn.addEventListener("click", async () => {
+      const links = linksInput.value.trim();
+      const mode = modeSelect.value;
+
+      if (!links) {
+        resetStatus();
+        pushStatusLine("Please paste at least one YouTube link.", "err");
+        return;
+      }
+
+      downloadBtn.disabled = true;
+      downloadBtn.innerHTML = '<span class="btn-icon">⏳</span><span>Downloading…</span>';
+      resetStatus("Sending links to downloader…");
+
+      try {
+        const res = await fetch("/api/download", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ links, mode }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.success) {
+          const msg =
+            (data && data.message) ||
+            "Something went wrong while downloading.";
+          pushStatusLine(msg, "err");
+        } else {
+          pushStatusLine(
+            `Done. Downloaded ${data.downloaded_count} item(s).`,
+            "ok"
+          );
+
+          if (Array.isArray(data.downloaded) && data.downloaded.length) {
+            data.downloaded.forEach((u) =>
+              pushStatusLine("✓ " + u, "ok")
+            );
+          }
+
+          if (Array.isArray(data.errors) && data.errors.length) {
+            pushStatusLine("Some items failed:", "err");
+            data.errors.forEach((e) =>
+              pushStatusLine("• " + e.url, "err")
+            );
+          }
+
+          if (data.download_folder) {
+            pushStatusLine(
+              "Saved to: " + data.download_folder,
+              "status-line"
+            );
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        pushStatusLine("Error: " + err.message, "err");
+      } finally {
+        downloadBtn.disabled = false;
+        downloadBtn.innerHTML =
+          '<span class="btn-icon">⬇️</span><span>Start download</span>';
+      }
+    });
+  </script>
+</body>
+</html>
